@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JuniorOlympiadTracker</title>
+<meta name="claude:search" content="A maths competition and olympiad tracker for children aged 8 to 13. Tick off past papers from the Junior Mathematical Challenge and AMC 8 up to BMO and the IMO, each with a difficulty out of 10, record scores, and watch a level from 1 to 9 climb with recommendations for the next paper. Also a mistake log with photos and GCSE and olympiad topic checklists, in a bright blue graph-paper look with friendly rounded type.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1230);--ink:light-dark(#141a3a,#eef1ff);--mut:light-dark(#566086,#a8b0d8);--band:light-dark(#2a4bd7,#1a2670);--blue:light-dark(#2a4bd7,#7d95ff);--sun:#ffcc29;--coral:#ff5d55;--ok:light-dark(#139a5e,#3fd08f);--card:light-dark(#f4f6ff,#151c45);--line:light-dark(#dbe1f6,#2a3370);--soft:light-dark(#fff6d6,#3a3214)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.1;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.btn{min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--coral);color:#fff;font-weight:800}
+.btn.ghost{background:transparent;color:var(--blue);border:2px solid var(--line)}
+.mut{color:var(--mut)}
+input,select,textarea{font-size:16px;border:2px solid var(--line);border-radius:10px;background:var(--bg);padding:9px 11px;width:100%}
+a{color:var(--blue)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--band);color:#fff;background-image:linear-gradient(rgba(255,255,255,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.09) 1px,transparent 1px);background-size:28px 28px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:center;padding-block:34px 30px}
+.hero h1{font-size:clamp(26px,7.4vw,52px);line-height:1.05}
+.hero p{margin:10px 0 0;max-width:56ch;font-size:17px;opacity:.92}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:22px}
+.stat{background:rgba(255,255,255,.12);border-radius:14px;padding:12px 14px;color:#fff;text-decoration:none}
+.stat b{display:block;font:600 32px/1.1 Fredoka,sans-serif;color:var(--sun)}
+.stat span{font-size:14px;font-weight:700;opacity:.9}
+#status{display:inline-block;margin-top:14px;font-size:13px;font-weight:700;background:rgba(0,0,0,.18);padding:4px 10px;border-radius:99px}
+.hero svg{width:100%;max-height:250px}
+@media(max-width:760px){.hero .wrap{grid-template-columns:1fr}.hero svg{display:none}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<header class="hero">
+ <div class="wrap">
+  <div>
+   <h1>JuniorOlympiadTracker</h1>
+   <p>Plan your maths challenge papers, log every score, keep photos of the questions that tripped you up, tick off topics, and climb from Level 1 to Level 9.</p>
+   <div class="stats">
+    <a class="stat" href="#progress"><b id="sLevel">1.0</b><span>my level (1–9)</span></a>
+    <div class="stat"><b id="sPapers">0</b><span>papers done</span></div>
+    <div class="stat"><b id="sTopics">0</b><span>topics confident</span></div>
+    <div class="stat"><b id="sRedo">0</b><span>mistakes to redo</span></div>
+   </div>
+   <span id="status">Loading your progress…</span>
+  </div>
+  <svg viewBox="0 0 320 240" aria-hidden="true">
+   <circle cx="92" cy="100" r="64" fill="none" stroke="#ffcc29" stroke-width="8"/>
+   <line x1="92" y1="100" x2="148" y2="69" stroke="#ffcc29" stroke-width="5"/>
+   <text x="104" y="96" fill="#fff" font-family="Fredoka" font-size="20">r</text>
+   <path d="M170 210 L300 210 L300 70 Z" fill="#ff5d55"/>
+   <path d="M280 210 v-20 h20" fill="none" stroke="#fff" stroke-width="4"/>
+   <text x="232" y="232" fill="#fff" font-family="Fredoka" font-size="18" text-anchor="middle">a</text>
+   <text x="314" y="146" fill="#fff" font-family="Fredoka" font-size="18">b</text>
+   <rect x="24" y="178" width="46" height="46" rx="9" fill="#fff"/>
+   <circle cx="37" cy="191" r="5" fill="#2a4bd7"/><circle cx="47" cy="201" r="5" fill="#2a4bd7"/><circle cx="57" cy="211" r="5" fill="#2a4bd7"/>
+   <text x="230" y="44" fill="#fff" font-family="Fredoka" font-size="54" text-anchor="middle">π</text>
+   <text x="120" y="216" fill="#ffcc29" font-family="Fredoka" font-size="34" text-anchor="middle">∑</text>
+  </svg>
+ </div>
+</header>
+
+<style>
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto}
+nav.tabs a{flex:none;display:flex;align-items:center;min-height:52px;padding:0 16px;font:600 18px Fredoka,sans-serif;color:var(--mut);text-decoration:none;border-bottom:4px solid transparent;margin-bottom:-2px}
+nav.tabs a[aria-current]{color:var(--blue);border-color:var(--coral)}
+@media(max-width:480px){nav.tabs .wrap{padding:0 8px;gap:0}nav.tabs a{padding:0 10px;font-size:16px}}
+.view{padding-block:26px 60px}
+.view[hidden]{display:none}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+.bar .grow{flex:1}
+.pill{min-height:44px;padding:0 16px;border-radius:99px;border:2px solid var(--line);background:var(--bg);font-weight:800}
+.pill[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+h2.sec{font-size:28px;margin:34px 0 14px}
+.empty{background:var(--card);border-radius:14px;padding:18px;color:var(--mut)}
+.prog{height:10px;background:var(--line);border-radius:9px;overflow:hidden;display:flex}
+.prog i{background:var(--ok)}.prog b{background:var(--sun)}
+</style>
+<nav class="tabs"><div class="wrap">
+ <a href="#progress" data-v="progress">Progress</a>
+ <a href="#papers" data-v="papers">Papers</a>
+ <a href="#topics" data-v="topics">Topics</a>
+ <a href="#mistakes" data-v="mistakes">Mistakes</a>
+</div></nav>
+
+<main>
+<style>
+.pgrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:860px){.pgrid{grid-template-columns:1fr}}
+.lvcard{background:var(--band);color:#fff;border-radius:22px;padding:24px 26px;background-image:linear-gradient(rgba(255,255,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.08) 1px,transparent 1px);background-size:28px 28px;display:grid;gap:10px}
+.lvcard .k{font-weight:800;font-size:14px;opacity:.9}
+.lvcard .lvnum{font:600 clamp(80px,13vw,128px)/.95 Fredoka,sans-serif;color:var(--sun)}
+.lvcard h3{font-size:32px}
+.lvcard p{margin:0;max-width:52ch}
+.lvbar{height:14px;background:rgba(255,255,255,.2);border-radius:9px;overflow:hidden}
+.lvbar i{display:block;height:100%;background:var(--sun);border-radius:9px}
+.lvcard .sm{font-size:14px;opacity:.9}
+.form{background:rgba(0,0,0,.18);border-radius:12px;padding:10px 12px;font-size:15px}
+.ladder{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.ladder li{display:grid;grid-template-columns:42px minmax(0,1fr);gap:12px;align-items:center;padding:7px 12px;border-radius:14px;background:var(--card)}
+.ladder .n{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:600 19px Fredoka,sans-serif;border:3px solid var(--line)}
+.ladder li.got .n{background:var(--blue);border-color:var(--blue);color:var(--bg)}
+.ladder li.cur{box-shadow:inset 0 0 0 3px var(--coral)}
+.ladder b{font:600 17px Fredoka,sans-serif}
+.ladder span{display:block;font-size:13px;color:var(--mut);line-height:1.35}
+.next{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media(max-width:860px){.next{grid-template-columns:1fr}}
+.reqs{display:grid;gap:10px;align-content:start}
+.req{background:var(--card);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start}
+.req .tk{width:28px;height:28px;border-radius:50%;border:3px solid var(--line);display:grid;place-items:center;font-weight:800;color:#fff}
+.req.ok .tk{background:var(--ok);border-color:var(--ok)}
+.req p{margin:0}
+.req .prog{margin-top:6px}
+.tgt{width:100%;border-collapse:collapse;font-size:15px}
+.tgt th,.tgt td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+.tgt th{font-size:13px;color:var(--mut)}
+.tgt td.r,.tgt th.r{text-align:right;font-variant-numeric:tabular-nums;font-weight:800}
+.recs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:16px}
+.rec{background:var(--card);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.rec .kind{font-size:13px;font-weight:800;color:var(--coral)}
+.rec h3{font-size:22px}
+.rec p{margin:0;font-size:15px}
+.rec .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:6px}
+.rec .acts button{min-height:44px;padding:0 14px;border-radius:10px;border:2px solid var(--line);background:var(--bg);font-weight:800}
+.rec .acts button.go{background:var(--blue);border-color:var(--blue);color:var(--bg)}
+#chartWrap{background:var(--card);border-radius:18px;padding:12px 8px 4px}
+#chart{width:100%;height:280px;display:block}
+#chart .gl{stroke:var(--line);stroke-width:1}
+#chart .gk{stroke:var(--coral);stroke-dasharray:5 5}
+#chart .gt{fill:var(--mut);font:700 12px Nunito,sans-serif}
+#chart .pl{fill:none;stroke:var(--blue);stroke-width:3;stroke-linejoin:round}
+#chart .pt{fill:var(--blue)}
+#chart .pd{fill:var(--bg);stroke:var(--coral);stroke-width:2}
+.legend2{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--mut);margin:8px 6px 4px}
+.legend2 i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.b5{display:grid;gap:8px;max-width:900px}
+.b5 div{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px;align-items:center;background:var(--card);border-radius:12px;padding:10px 14px}
+.b5 .pv{font:600 20px Fredoka,sans-serif;color:var(--blue)}
+.b5 small{color:var(--mut)}
+.how{margin-top:34px;background:var(--card);border-radius:18px;padding:4px 20px}
+.how summary{cursor:pointer;font:600 22px Fredoka,sans-serif;min-height:56px;display:flex;align-items:center}
+.how p,.how li{max-width:72ch}
+.how .scroll{overflow-x:auto}
+</style>
+<section class="view wrap" id="v-progress">
+ <div class="pgrid">
+  <div class="lvcard" id="lvCard"></div>
+  <ol class="ladder" id="ladder" aria-label="The nine levels"></ol>
+ </div>
+ <h2 class="sec" id="nextTitle">To reach the next level</h2>
+ <div class="next" id="nextLv"></div>
+ <h2 class="sec">What to do next</h2>
+ <div class="recs" id="recs"></div>
+ <h2 class="sec">Your level over time</h2>
+ <div id="chartWrap"><svg id="chart" role="img" aria-label="Chart of your level after each paper"></svg>
+  <div class="legend2"><span><i style="background:var(--blue)"></i>Your level</span><span><i style="border:2px solid var(--coral)"></i>What each paper was worth</span></div></div>
+ <h2 class="sec">Results that set your level</h2>
+ <div class="b5" id="best5"></div>
+ <details class="how">
+  <summary>How your level is worked out</summary>
+  <p><b>1. Every paper has a difficulty from 1 to 10.</b> 1 is a beginner paper and 10 is the International Mathematical Olympiad (IMO). The ratings are our own estimates, not official UKMT or MAA ones. They start from the Art of Problem Solving difficulty scale and were then checked against real results: JMC certificate and olympiad qualifying scores, AMC 8 honour rolls, BMO Round 1 averages and IMO medal scores.</p>
+  <p><b>2. Every result becomes a performance level.</b> Half marks on a paper of difficulty D is worth about level 0.92 × D. Doing better or worse moves you along an S-shaped curve, so the last few marks are the hardest to earn. On multiple-choice papers we first take off what lucky guessing would score (1 in 5). A result can never be worth more than 1.5 levels above a paper's half-marks level, so to climb you have to take on harder papers.</p>
+  <p><b>3. Your level is the average of your best five results from your last 20 papers.</b> Until you have done five, each missing result counts as Level 1. Old results drop out of the last 20, so your level reflects what you can do now.</p>
+  <p><b>4. A new whole level is only unlocked when you also have:</b> three separate results worth that level or more, and at least 3 marked papers for every level above 1. That means 3 papers for Level 2, 12 for Level 5 and 24 for Level 9. Your best-ever level is remembered.</p>
+  <p><b>What each level looks like in real papers</b>: scores that are worth that level on one paper.</p>
+  <div class="scroll"><table class="tgt" id="lvEx"></table></div>
+  <p class="mut">Sources used for the calibration: <a href="https://artofproblemsolving.com/wiki/index.php/AoPS_Wiki:Competition_ratings" target="_blank" rel="noopener">AoPS Wiki competition ratings</a>, <a href="https://artofproblemsolving.com/wiki/index.php/AMC_historical_results" target="_blank" rel="noopener">AMC historical results</a>, <a href="https://www.ukmt.org.uk/" target="_blank" rel="noopener">UKMT</a>, <a href="https://bmos.ukmt.org.uk/" target="_blank" rel="noopener">British Mathematical Olympiad reports</a>.</p>
+ </details>
+</section>
+
+<style>
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:24px}
+.steps div{background:var(--soft);border-radius:14px;padding:12px 14px;font-size:15px}
+.steps b{display:block;font:600 17px Fredoka,sans-serif}
+@media(max-width:760px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#upnext{margin-bottom:20px}
+#upnext h3{font-size:20px;margin-bottom:8px}
+.comps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:16px}
+.comp{background:var(--card);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.comp h3{font-size:21px}
+.comp .top{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.comp .org{font-size:13px;font-weight:800;color:var(--blue)}
+.comp .meta{margin:0;font-size:14px;color:var(--mut)}
+.comp .next{margin:0;font-size:14px}
+.dl{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;white-space:nowrap}
+.dm{flex:none;width:70px;height:8px;border-radius:9px;background:var(--line);overflow:hidden}
+.dm i{display:block;height:100%;background:var(--coral);border-radius:9px}
+.pstat{margin:0;font-size:14px;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.chip{min-height:44px;min-width:64px;padding:3px 8px;border-radius:10px;border:2px solid var(--line);background:var(--bg);font-weight:800;font-size:14px;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.chip small{font-size:12px;font-weight:700;opacity:.85}
+.chip.plan{border-color:var(--sun);background:var(--soft)}
+.chip.done{background:var(--blue);border-color:var(--blue);color:var(--bg)}
+.chip.add{border-style:dashed;color:var(--blue)}
+.scores{display:grid;gap:8px;max-width:900px}
+.srow{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 7.5em;gap:12px;align-items:center;font-size:15px}
+.srow .t{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srow .track{height:22px;background:var(--card);border-radius:7px;overflow:hidden}
+.srow .track i{display:block;height:100%;border-radius:7px}
+.srow .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+@media(max-width:560px){.srow{grid-template-columns:minmax(0,1fr) 6.5em}.srow .track{grid-column:1/-1;grid-row:2}}
+</style>
+<section class="view wrap" id="v-papers" hidden>
+ <div class="steps">
+  <div><b>1. Pick a paper</b>Tap a year below, or use the suggestions on the Progress tab.</div>
+  <div><b>2. Do it timed</b>Use the real time limit, no calculator.</div>
+  <div><b>3. Mark it</b>Enter your score: it updates your level.</div>
+  <div><b>4. Snap mistakes</b>Photograph the questions you got wrong and redo them next week.</div>
+ </div>
+ <div id="upnext"></div>
+ <div class="bar" id="regionBar">
+  <button class="pill" data-r="all" aria-pressed="true">All</button>
+  <button class="pill" data-r="uk" aria-pressed="false">UK</button>
+  <button class="pill" data-r="world" aria-pressed="false">USA &amp; international</button>
+  <button class="pill" data-r="adv" aria-pressed="false">Olympiad (difficulty 5+)</button>
+  <button class="pill" data-r="mine" aria-pressed="false">My own papers</button>
+  <span class="grow"></span>
+  <button class="btn" id="addPaper">Add another paper</button>
+ </div>
+ <div class="comps" id="comps"></div>
+ <h2 class="sec">Your scores</h2>
+ <div class="scores" id="scores"></div>
+</section>
+
+<style>
+.tracks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.trk{text-align:left;border:3px solid var(--line);background:var(--card);border-radius:18px;padding:16px 18px;display:grid;gap:8px}
+.trk[aria-pressed=true]{border-color:var(--blue)}
+.trk h3{font-size:22px}
+.trk .n{font:600 30px/1 Fredoka,sans-serif;color:var(--blue)}
+.trk .n small{font-size:16px;color:var(--mut)}
+.tfilters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.tfilters input[type=search]{flex:1 1 220px;width:auto}
+.tfilters select{width:auto}
+.tfilters label.ck{display:flex;gap:8px;align-items:center;font-weight:700;min-height:44px}
+.tfilters label.ck input{width:22px;height:22px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mut);margin-bottom:14px}
+.legend span{display:flex;align-items:center;gap:6px}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:16px;align-items:start}
+.tsec{background:var(--card);border-radius:18px;padding:16px 16px 8px}
+.tsec header{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-bottom:8px}
+.tsec h3{font-size:20px}
+.tsec header span{font-size:13px;font-weight:800;color:var(--mut);white-space:nowrap}
+.tsec ul{list-style:none;margin:10px 0 0;padding:0}
+.tsec li+li{border-top:1px solid var(--line)}
+.tri{display:flex;gap:12px;align-items:center;width:100%;min-height:46px;padding:6px 2px;border:0;background:none;text-align:left;font-size:15px}
+.dot{flex:none;width:24px;height:24px;border-radius:50%;border:3px solid var(--line);display:grid;place-items:center;color:#fff;font-size:14px;font-weight:800}
+.s1 .dot{border-color:var(--sun);background:linear-gradient(90deg,var(--sun) 50%,transparent 50%)}
+.s2 .dot{border-color:var(--ok);background:var(--ok)}
+.s2 .nm{color:var(--mut)}
+.tag{flex:none;font-size:11px;font-weight:800;padding:2px 7px;border-radius:99px;background:var(--line);color:var(--ink);margin-left:auto}
+</style>
+<section class="view wrap" id="v-topics" hidden>
+ <div class="tracks">
+  <button class="trk" data-k="gcse" aria-pressed="true"><h3>GCSE maths</h3><span class="n" id="nGcse"></span><div class="prog" id="pGcse"></div></button>
+  <button class="trk" data-k="oly" aria-pressed="false"><h3>Olympiad maths</h3><span class="n" id="nOly"></span><div class="prog" id="pOly"></div></button>
+ </div>
+ <div class="tfilters">
+  <input type="search" id="tq" placeholder="Search topics" aria-label="Search topics">
+  <select id="tf" aria-label="Show">
+   <option value="all">Show all</option><option value="0">Not started</option><option value="1">Learning</option><option value="2">Confident</option>
+  </select>
+  <label class="ck" id="thWrap"><input type="checkbox" id="th" checked> Include Higher tier</label>
+ </div>
+ <div class="legend"><span><i class="dot"></i>Not started</span><span class="s1"><i class="dot"></i>Learning</span><span class="s2"><i class="dot">✓</i>Confident</span><span>Tap a topic to move it along</span></div>
+ <div class="tgrid" id="tgrid"></div>
+</section>
+
+<style>
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:16px}
+.mcard{background:var(--card);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.mcard .img{all:unset;cursor:zoom-in;display:block;aspect-ratio:4/3;background:var(--line)}
+.mcard img{width:100%;height:100%;object-fit:cover;display:block}
+.mcard .bd{padding:12px 14px 14px;display:grid;gap:4px}
+.mcard h3{font-size:17px}
+.mcard p{margin:0;font-size:14px}
+.mcard .acts{display:flex;gap:8px;margin-top:8px}
+.mcard .acts button{flex:1;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--bg);font-weight:800;font-size:14px}
+.mcard.fixed{opacity:.7}
+.badge{justify-self:start;font-size:12px;font-weight:800;padding:2px 9px;border-radius:99px;background:var(--coral);color:#fff}
+.fixed .badge{background:var(--ok)}
+.tip{background:var(--soft);border-radius:14px;padding:14px 16px;margin-bottom:18px;font-size:15px}
+</style>
+<section class="view wrap" id="v-mistakes" hidden>
+ <div class="tip"><b>The mistake log is where you get better fastest.</b> For each wrong answer, write one line about why it went wrong. A week later, cover up the answer and try it again. Only mark it "Got it" when you can do it on your own.</div>
+ <div class="bar">
+  <select id="mf" aria-label="Status" style="width:auto"><option value="redo">To redo</option><option value="fixed">Got it</option><option value="all">All</option></select>
+  <select id="mc" aria-label="Competition" style="width:auto"></select>
+  <span class="grow"></span>
+  <button class="btn" id="addMist">Add a mistake</button>
+ </div>
+ <p id="mNote" class="mut" hidden></p>
+ <div class="mgrid" id="mgrid"></div>
+</section>
+</main>
+
+<style>
+#ov{position:fixed;inset:0;z-index:20;background:rgba(8,12,40,.55);display:grid;place-items:center;padding:16px}
+#ov[hidden]{display:none}
+#box{background:var(--bg);border-radius:20px;width:min(640px,100%);max-height:calc(100dvh - 32px);overflow:auto;padding:22px;position:relative}
+#box.wide{width:min(980px,100%)}
+#box h2{font-size:28px;padding-right:44px}
+#box h3{font-size:19px}
+#x{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:0;background:var(--card);font-size:22px}
+.f{display:grid;gap:14px;margin-top:16px}
+.f label{display:grid;gap:4px;font-weight:700;font-size:14px}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:520px){.row3{grid-template-columns:1fr 1fr}.row2{grid-template-columns:1fr}}
+.big{display:flex!important;grid-auto-flow:column;gap:10px;align-items:center;min-height:52px;padding:0 14px;border:2px solid var(--line);border-radius:12px;font-size:16px!important}
+.big input{width:24px;height:24px;flex:none}
+.pct{margin:0;font:600 22px Fredoka,sans-serif;color:var(--blue);min-height:1.2em}
+.mhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.thumbs button{all:unset;cursor:zoom-in;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--line);position:relative}
+.thumbs img{width:100%;height:100%;object-fit:cover}
+.thumbs span{position:absolute;left:4px;bottom:4px;background:rgba(0,0,0,.65);color:#fff;font-size:12px;font-weight:800;padding:1px 6px;border-radius:6px}
+.lb{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;margin-top:12px}
+.lb img{width:100%;border-radius:12px;background:var(--line)}
+@media(max-width:700px){.lb{grid-template-columns:1fr}}
+.acts2{display:flex;flex-wrap:wrap;gap:8px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:30;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;max-width:90vw}
+#toast[hidden]{display:none}
+</style>
+<div id="ov" hidden><div id="box" role="dialog" aria-modal="true"><button id="x" aria-label="Close">×</button><div id="body"></div></div></div>
+<div id="toast" role="status" hidden></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const range=(a,b,skip=[])=>{const r=[];for(let y=b;y>=a;y--)if(!skip.includes(y))r.push(y);return r};
+const pc=(a,b)=>b?Math.round(a/b*100):0;
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40);
+const f1=v=>(Math.floor(v*10+1e-9)/10).toFixed(1);
+const dtxt=d=>Number.isInteger(d)?String(d):d.toFixed(1);
+
+const UKMT={href:'https://www.ukmt.org.uk/',label:'UKMT website'};
+const PMCL={href:'https://www.primarymathschallenge.org.uk/',label:'Primary Maths Challenge website'};
+const MK={href:'https://mathkangaroo.org/',label:'Math Kangaroo website'};
+const BMOL={href:'https://bmos.ukmt.org.uk/',label:'British Mathematical Olympiad site'};
+const AOPS=(p,l)=>({href:'https://artofproblemsolving.com/wiki/index.php/'+p,label:'AoPS wiki: '+l});
+const NEWJMO={max:60,d:5.5,fmt:'6 full-solution problems · 2 hours (new format)'};
+const COMPS=[
+ {id:'fmc',name:'First Maths Challenge',org:'The Mathematical Association · UK',region:'uk',d:1,mc:1,who:'Years 3–4 · ages 7–9',fmt:'20 multiple-choice questions',max:20,link:PMCL,years:range(2021,2025),next:'Next step: the Primary Maths Challenge.'},
+ {id:'mk34',name:'Math Kangaroo · Levels 3–4',org:'Math Kangaroo · international',region:'world',d:1.5,mc:1,who:'Grades 3–4 · ages 8–10',fmt:'24 multiple-choice questions · 75 min',max:96,link:MK,years:range(2014,2026)},
+ {id:'pmc',name:'Primary Maths Challenge',org:'The Mathematical Association · UK',region:'uk',d:2,mc:1,who:'Years 5–6 · ages 9–11',fmt:'25 multiple-choice questions · 45 min',max:25,link:PMCL,years:range(2012,2025),next:'Next step: try easier JMC papers.'},
+ {id:'mk56',name:'Math Kangaroo · Levels 5–6',org:'Math Kangaroo · international',region:'world',d:2,mc:1,who:'Grades 5–6 · ages 10–12',fmt:'30 multiple-choice questions · 75 min',max:120,link:MK,years:range(2014,2026)},
+ {id:'mk78',name:'Math Kangaroo · Levels 7–8',org:'Math Kangaroo · international',region:'world',d:2.5,mc:1,who:'Grades 7–8 · ages 12–14',fmt:'30 multiple-choice questions · 75 min',max:120,link:MK,years:range(2014,2026)},
+ {id:'jmc',name:'Junior Mathematical Challenge (JMC)',org:'UKMT · UK',region:'uk',d:3,mc:1,who:'Years 7–8 · ages 11–13',fmt:'25 multiple-choice questions · 60 min',max:135,link:UKMT,years:range(2010,2026),next:'Top scorers are invited to the Junior Kangaroo or the JMO.'},
+ {id:'amc8',name:'AMC 8',org:'MAA · USA',region:'world',d:3,mc:1,who:'Grade 8 and below · ages up to 14',fmt:'25 multiple-choice questions · 40 min',max:25,link:AOPS('AMC_8_Problems_and_Solutions','AMC 8 problems'),years:range(2010,2026,[2021]),next:'Scoring 20+ regularly? Try AMC 10 papers.'},
+ {id:'jk',name:'Junior Kangaroo',org:'UKMT · UK',region:'uk',d:3.5,mc:1,who:'By invitation after the JMC · Years 7–8',fmt:'25 questions · 60 min',max:135,link:UKMT,years:range(2015,2026,[2020])},
+ {id:'imc',name:'Intermediate Mathematical Challenge (IMC)',org:'UKMT · UK',region:'uk',d:3.5,mc:1,who:'Years 9–11 · stretch for strong Year 8s',fmt:'25 multiple-choice questions · 60 min',max:135,link:UKMT,years:range(2010,2026),next:'Top scorers go on to a Kangaroo or the Cayley, Hamilton or Maclaurin Olympiad.'},
+ {id:'amc10',name:'AMC 10',org:'MAA · USA',region:'world',d:4,mc:1,who:'Grade 10 and below',fmt:'25 multiple-choice questions · 75 min',max:150,ab:1,link:AOPS('AMC_10_Problems_and_Solutions','AMC 10 problems'),years:range(2015,2026),next:'Top scorers are invited to the AIME.'},
+ {id:'grey',name:'Grey Kangaroo',org:'UKMT · UK',region:'uk',d:4,mc:1,who:'By invitation after the IMC · Year 9',fmt:'25 questions · 60 min',max:135,link:UKMT,years:range(2012,2026,[2020])},
+ {id:'smc',name:'Senior Mathematical Challenge (SMC)',org:'UKMT · UK',region:'uk',d:4,mc:1,who:'Years 12–13 · stretch for strong younger students',fmt:'25 multiple-choice questions · 90 min',max:125,link:UKMT,years:range(2015,2026),next:'About the top 1,000 are invited to BMO Round 1.'},
+ {id:'pink',name:'Pink Kangaroo',org:'UKMT · UK',region:'uk',d:4.5,mc:1,who:'By invitation after the IMC · Years 10–11',fmt:'25 questions · 60 min',max:135,link:UKMT,years:range(2015,2026,[2020])},
+ {id:'amc12',name:'AMC 12',org:'MAA · USA',region:'world',d:4.5,mc:1,who:'Grade 12 and below',fmt:'25 multiple-choice questions · 75 min',max:150,ab:1,link:AOPS('AMC_12_Problems_and_Solutions','AMC 12 problems'),years:range(2015,2026),next:'Top scorers are invited to the AIME.'},
+ {id:'jmo',name:'Junior Mathematical Olympiad (JMO)',org:'UKMT · UK',region:'uk',d:5,mc:0,who:'By invitation after the JMC · Years 7–8',fmt:'Section A: 10 short answers · Section B: 6 full solutions · 2 hours',max:70,link:UKMT,years:range(2010,2026,[2020]),over:{2025:NEWJMO,2026:NEWJMO},next:'Since 2025 the JMO has 6 full-solution problems out of 60, so practise writing complete solutions.'},
+ {id:'cayley',name:'Cayley Olympiad',org:'UKMT · UK',region:'uk',d:5,mc:0,who:'By invitation after the IMC · Year 9',fmt:'6 full-solution problems · 2 hours',max:60,link:UKMT,years:range(2010,2026,[2020])},
+ {id:'aime',name:'AIME',org:'MAA · USA',region:'world',d:5,mc:0,two:['I','II'],who:'By invitation after the AMC 10 or 12',fmt:'15 questions with answers 0–999 · 3 hours',max:15,link:AOPS('AIME_Problems_and_Solutions','AIME problems'),years:range(2015,2026),next:'High scorers go on to the USAJMO or USAMO.'},
+ {id:'hamilton',name:'Hamilton Olympiad',org:'UKMT · UK',region:'uk',d:5.5,mc:0,who:'By invitation after the IMC · Year 10',fmt:'6 full-solution problems · 2 hours',max:60,link:UKMT,years:range(2015,2026,[2020])},
+ {id:'maclaurin',name:'Maclaurin Olympiad',org:'UKMT · UK',region:'uk',d:6,mc:0,who:'By invitation after the IMC · Year 11',fmt:'6 full-solution problems · 2 hours',max:60,link:UKMT,years:range(2015,2026,[2020])},
+ {id:'bmo1',name:'British Mathematical Olympiad Round 1',org:'UKMT · UK national olympiad',region:'uk',d:6.5,mc:0,who:'After the SMC · open to strong younger students',fmt:'6 full-proof problems · 3½ hours',max:60,link:BMOL,years:range(2015,2026),next:'About the top 100 are invited to Round 2.'},
+ {id:'usajmo',name:'USAJMO',org:'MAA · USA junior national olympiad',region:'world',d:7,mc:0,who:'Grade 10 and below · by invitation after the AIME',fmt:'6 proof problems over 2 days · 4½ hours each',max:42,link:AOPS('USAJMO_Problems_and_Solutions','USAJMO problems'),years:range(2015,2026)},
+ {id:'bmo2',name:'British Mathematical Olympiad Round 2',org:'UKMT · UK national final',region:'uk',d:7.5,mc:0,who:'By invitation after BMO Round 1',fmt:'4 full-proof problems · 3½ hours',max:40,link:BMOL,years:range(2015,2026),next:'Leads to the UK IMO training and selection camps.'},
+ {id:'usamo',name:'USAMO',org:'MAA · USA national olympiad',region:'world',d:8,mc:0,who:'By invitation after the AIME',fmt:'6 proof problems over 2 days · 4½ hours each',max:42,link:AOPS('USAMO_Problems_and_Solutions','USAMO problems'),years:range(2015,2026)},
+ {id:'imo',name:'International Mathematical Olympiad (IMO)',org:'The world championship',region:'world',d:10,mc:0,who:'Six students per country',fmt:'6 proof problems over 2 days · 4½ hours each',max:42,link:{href:'https://www.imo-official.org/problems.aspx',label:'IMO official problems'},years:range(2015,2026),next:'The top of the ladder.'}
+];
+const COMP={};
+const PAPERS={};
+for(const c of COMPS){
+ COMP[c.id]=c;c.items=[];
+ for(const y of c.years){
+  let parts=[['','']];
+  if(c.ab)parts=y===2021?[['sa','Spring A'],['sb','Spring B'],['fa','Fall A'],['fb','Fall B']]:[['a','A'],['b','B']];
+  if(c.two)parts=c.two.map(t=>[t.toLowerCase(),t]);
+  for(const [s,l] of parts)c.items.push({k:c.id+'-'+y+s,l:y+(l?' '+l:''),y});
+ }
+ for(const it of c.items){const o=(c.over&&c.over[it.y])||{};PAPERS[it.k]={title:c.name.replace(/ \(.*\)/,'')+' '+it.l,short:it.l,comp:c.id,region:c.region,max:o.max||c.max,fmt:o.fmt||c.fmt,d:o.d||c.d,mc:c.mc,y:it.y,link:c.link}}
+}
+function info(k){
+ if(PAPERS[k])return PAPERS[k];
+ const c=state.custom[k];
+ if(c)return {title:c.name,short:c.name,comp:'mine',region:'mine',max:c.max||100,fmt:'Your own paper',custom:true};
+ return null;
+}
+
+/* ---------- the level model ---------- */
+const SLOPE=.6,GUESS=.2;
+const cOf=d=>.92*d;
+const sig=x=>1/(1+Math.exp(-x));
+function perfFrom(score,max,d,mc){
+ if(score==null||score===''||!(max>0))return null;
+ const p=Math.min(Math.max(+score/max,0),1),g=mc?GUESS:0;
+ let a=(p-g)/(1-g);a=Math.min(Math.max(a,.02),.98);
+ const c=cOf(d);let v=c+SLOPE*Math.log(a/(1-a));
+ v=Math.min(Math.max(v,c-2.5),c+1.5);
+ return Math.min(Math.max(v,1),9.9);
+}
+function needFor(v,p){
+ const c=cOf(p.d);if(v>c+1.5+1e-9)return null;
+ const g=p.mc?GUESS:0,a=sig((v-c)/SLOPE);
+ return Math.min(p.max,Math.max(1,Math.ceil((g+(1-g)*a)*p.max-1e-9)));
+}
+function expectFor(f,p){const c=cOf(p.d),g=p.mc?GUESS:0;return Math.round((g+(1-g)*sig((f-c)/SLOPE))*p.max)}
+function levelOf(ps){
+ const n=ps.length,win=ps.slice(-20),best=[...win].sort((a,b)=>b-a),top=best.slice(0,5);
+ const sum=top.reduce((a,b)=>a+b,0),raw=(sum+(5-top.length))/5;
+ let Lc=1;for(let L=2;L<=9;L++)if(win.filter(x=>x>=L).length>=3)Lc=L;
+ const Lv=Math.min(9,Math.floor(n/3)+1),Lp=Math.min(9,Math.floor(raw+1e-9));
+ const L=Math.max(1,Math.min(Lp,Lc,Lv));
+ const s=Math.max(1,Math.min(raw,L+.99,9.9));
+ return {s,L,raw,Lc,Lv,Lp,n,win,form:top.length?sum/top.length:null};
+}
+function results(){
+ const out=[];
+ for(const k in state.papers){
+  const r=state.papers[k],p=info(k);if(!p||p.custom||!r||!r.done)continue;
+  const v=perfFrom(r.score,+(r.max||p.max),p.d,p.mc);if(v==null)continue;
+  out.push({k,r,p,v});
+ }
+ out.sort((a,b)=>String(a.r.date||'9999').localeCompare(String(b.r.date||'9999'))||(a.r.at||0)-(b.r.at||0)||a.k.localeCompare(b.k));
+ return out;
+}
+function model(full){
+ const res=results(),ps=res.map(x=>x.v),cur=levelOf(ps);
+ const M={res,cur,series:[],best:cur.s};
+ if(full){M.series=ps.map((_,i)=>levelOf(ps.slice(0,i+1)).s);M.best=Math.max(1,cur.s,...M.series)}
+ return M;
+}
+const LV=[null,
+ {n:'Starter',d:'Getting going with maths challenges.'},
+ {n:'Explorer',d:'Comfortable on primary challenges: around a JMC bronze or a typical AMC 8 score.'},
+ {n:'Challenger',d:'Around a JMC gold or the AMC 8 Honor Roll (top 5%).'},
+ {n:'Junior olympian',d:'JMO standard: JMC 120+, AMC 8 top 1%, AIME qualifier.'},
+ {n:'National olympiad',d:'Holding your own in a national olympiad such as BMO Round 1.'},
+ {n:'National finalist',d:'BMO Round 2 standard (about the top 100 in the UK) or a typical USAJMO.'},
+ {n:'Training camp',d:'Top BMO Round 1 scores and USAJMO winners.'},
+ {n:'Team contender',d:'IMO squad standard: top BMO2 and USAMO scores.'},
+ {n:'IMO',d:'International Mathematical Olympiad medal standard.'}];
+
+let state={papers:{},topics:{},mistakes:{},custom:{}};
+let mode='loading',db=null,assets=null,base='',region='all',track='gcse',view='progress',openPaperKey=null,lastM=null;
+const COLS=['papers','topics','mistakes','custom'];
+const LS='omt-v1';
+
+function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,3200)}
+function setStatus(s){
+ const m={loading:'Loading your progress…',cloud:'Saved to your Claude account',local:'Saving on this device only — sign in to Claude to keep it everywhere',slow:'Still loading… check you are signed in and online',error:'Couldn’t reach your saved progress — reopen the page to try again'};
+ $('#status').textContent=m[s]||s;
+}
+
+const queue={};
+function put(col,id,data){
+ if(mode==='loading'){toast('Still loading your progress — try again in a moment');return false}
+ if(data)state[col][id]=data;else delete state[col][id];
+ render();
+ if(mode==='cloud'){
+  const key=col+'/'+id;
+  queue[key]=(queue[key]||Promise.resolve()).then(()=>{const r=db.doc(base+key);return data?r.set(data):r.delete()}).catch(()=>toast('Couldn’t save that — check your connection'));
+ }else{try{localStorage.setItem(LS,JSON.stringify(state))}catch{}}
+ return true;
+}
+function goLocal(){
+ try{const s=JSON.parse(localStorage.getItem(LS)||'null');if(s)for(const c of COLS)state[c]=s[c]||{}}catch{}
+ mode='local';setStatus('local');render();
+}
+async function init(){
+ const timer=setTimeout(()=>{if(mode==='loading')setStatus('slow')},10000);
+ const C=window.claude;
+ if(!C||!C.use){clearTimeout(timer);goLocal();return}
+ C.use('assets').then(a=>{assets=a;render()}).catch(()=>{});
+ try{
+  const [d,u]=await Promise.all([C.use('db'),C.use('user')]);
+  if(!d||!u){clearTimeout(timer);goLocal();return}
+  const id=await u.id();
+  if(!id){clearTimeout(timer);goLocal();return}
+  db=d;base='data/users/'+id+'/lists/';
+  const seen=new Set();
+  for(const c of COLS){
+   db.collection(base+c).onSnapshot(s=>{
+    const o={};for(const x of s.docs)o[x.id]=x.data();
+    state[c]=o;
+    if(!seen.has(c)){seen.add(c);if(seen.size===COLS.length){clearTimeout(timer);mode='cloud';setStatus('cloud')}}
+    render();
+   },()=>{clearTimeout(timer);if(mode==='loading')setStatus('error')});
+  }
+ }catch(e){clearTimeout(timer);goLocal()}
+}
+
+const pctOf=k=>{const r=state.papers[k],p=info(k);if(!r||!r.done||r.score==null||r.score==='')return null;const m=+(r.max||p?.max||0);return m?Math.round(+r.score/m*100):null};
+const colorFor=p=>p>=75?'var(--ok)':p>=50?'var(--blue)':p>=30?'var(--sun)':'var(--coral)';
+
+function render(){
+ renderStats();
+ if(view==='progress')renderProgress();
+ if(view==='papers')renderPapers();
+ if(view==='topics')renderTopics();
+ if(view==='mistakes')renderMistakes();
+ if(openPaperKey&&$('#pMist'))renderPaperMist();
+}
+function renderStats(){
+ const keys=Object.keys(state.papers).filter(k=>state.papers[k].done&&info(k));
+ $('#sPapers').textContent=keys.length;
+ $('#sLevel').textContent=f1(model(false).cur.s);
+ $('#sTopics').textContent=Object.keys(state.topics).filter(k=>state.topics[k].s===2&&TOPIC[k]).length;
+ $('#sRedo').textContent=Object.values(state.mistakes).filter(m=>!m.fixed).length;
+}
+
+/* ---------- progress view ---------- */
+function prefRegion(res){
+ const n={uk:0,world:0};for(const x of res)if(n[x.p.region]!=null)n[x.p.region]++;
+ return n.world>n.uk?'world':'uk';
+}
+function pickItem(c){
+ const nd=c.items.filter(i=>!state.papers[i.k]?.done);if(!nd.length)return null;
+ const maxY=Math.max(...c.items.map(i=>i.y));
+ return nd.find(i=>i.y<=maxY-2)||nd[0];
+}
+function recCard(kind,why,k,line){
+ const p=info(k),r=state.papers[k]||{};
+ return `<article class="rec"><span class="kind">${esc(kind)}</span><h3>${esc(p.title)}</h3>
+ <p class="mut">Difficulty ${dtxt(p.d)}/10 · ${esc(p.fmt)}</p><p>${line}</p><p class="mut">${esc(why)}</p>
+ <div class="acts"><button class="go" data-open="${esc(k)}">Open paper</button>${r.plan?'<button disabled>On your to-do list</button>':`<button data-plan="${esc(k)}">Add to to-do</button>`}</div></article>`;
+}
+function renderProgress(){
+ const M=model(true);lastM=M;const cur=M.cur,L=cur.L,lv=LV[L],pref=prefRegion(M.res);
+ const into=Math.round((cur.s-L)*100);
+ $('#lvCard').innerHTML=`<span class="k">Your level</span><div class="lvnum">${f1(cur.s)}</div><h3>Level ${L} · ${esc(lv.n)}</h3><p>${esc(lv.d)}</p>
+  ${L<9?`<div class="lvbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${into}" aria-label="Progress to Level ${L+1}"><i style="width:${into}%"></i></div><span class="sm">${into}% of the way to Level ${L+1} · best ever ${f1(M.best)}</span>`:`<span class="sm">Best ever ${f1(M.best)}</span>`}
+  ${cur.form!=null?`<div class="form"><b>Current form: ${f1(cur.form)}.</b> That's the average of your best ${Math.min(5,M.res.length)} recent result${M.res.length===1?'':'s'}. ${cur.form>=L+1?'Your level will catch up once you meet the rules below.':'Keep going: every scored paper counts.'}</div>`:`<div class="form">Mark your first paper to start your level. Everyone starts at Level 1.</div>`}`;
+ const bestL=Math.floor(M.best);
+ $('#ladder').innerHTML=LV.slice(1).map((x,i)=>i+1).reverse().map(n=>`<li class="${n<=bestL?'got':''} ${n===L?'cur':''}"><span class="n">${n}</span><div><b>${esc(LV[n].n)}</b><span>${esc(LV[n].d)}</span></div></li>`).join('');
+
+ if(L>=9){$('#nextTitle').textContent='You are at the top level';$('#nextLv').innerHTML=`<div class="empty">Level 9 is IMO standard. Keep your best five results strong and keep solving hard problems.</div>`}
+ else{
+  const N=L+1,cnt=cur.win.filter(v=>v>=N).length,needP=3*(N-1);
+  $('#nextTitle').textContent=`To reach Level ${N} · ${LV[N].n}`;
+  const req=(ok,txt,frac)=>`<div class="req ${ok?'ok':''}"><span class="tk">${ok?'✓':''}</span><div><p>${txt}</p>${ok?'':`<div class="prog"><i style="width:${Math.max(3,Math.min(100,Math.round(frac*100)))}%"></i></div>`}</div></div>`;
+  const rows=[];
+  for(const c of COMPS){const p=info(c.items[0].k),cc=cOf(p.d);if(cc+1.5<N||cc>N+1.2)continue;const need=needFor(N,p);if(need==null)continue;rows.push({c,p,need,pr:c.region===pref?1:0,dist:Math.abs(cc-(N-.3))})}
+  rows.sort((a,b)=>(b.pr-a.pr)||(a.dist-b.dist));
+  rows.splice(7);rows.sort((a,b)=>(b.pr-a.pr)||(a.p.d-b.p.d));
+  $('#nextLv').innerHTML=`<div class="reqs">
+   ${req(cur.raw>=N,`Average of your best five results reaches <b>${N}.0</b> (now ${cur.raw.toFixed(2)})`,(cur.raw-1)/(N-1))}
+   ${req(cnt>=3,`<b>Three</b> results worth Level ${N} or more (you have ${cnt})`,cnt/3)}
+   ${req(cur.n>=needP,`At least <b>${needP}</b> marked papers (you have ${cur.n})`,cur.n/needP)}
+  </div>
+  <div><table class="tgt"><thead><tr><th>A result worth Level ${N}</th><th class="r">Difficulty</th><th class="r">Score needed</th></tr></thead><tbody>
+  ${rows.slice(0,7).map(x=>`<tr><td>${esc(x.c.name.replace(/ \(.*\)/,''))}</td><td class="r">${dtxt(x.p.d)}</td><td class="r">${x.need}/${x.p.max}</td></tr>`).join('')||`<tr><td colspan="3">No paper in the list is hard enough yet.</td></tr>`}
+  </tbody></table><p class="mut" style="font-size:14px">Results on easier papers can't reach Level ${N}, however well you do. These scores are for one paper.</p></div>`;
+ }
+
+ const f=cur.form;
+ if(f==null){
+  const ST=[['Ages 8–9',['fmc','mk34']],['Ages 9–11',['pmc','mk56']],['Ages 11–13',['jmc','amc8']]];
+  $('#recs').innerHTML=ST.map(([a,ids])=>{const its=ids.map(id=>pickItem(COMP[id])).filter(Boolean);if(!its.length)return '';const p=info(its[0].k);
+   return `<article class="rec"><span class="kind">Start here · ${esc(a)}</span><h3>${esc(p.title)}</h3><p class="mut">Difficulty ${dtxt(p.d)}/10 · ${esc(p.fmt)}</p><p>Do it timed, then enter your score. Your level and suggestions start from there.</p>
+   <div class="acts">${its.map((it,i)=>`<button class="${i?'':'go'}" data-open="${esc(it.k)}">${esc(i?info(it.k).title:'Open paper')}</button>`).join('')}</div></article>`}).join('');
+ }else{
+  const avail=COMPS.filter(c=>pickItem(c));
+  const slots=[
+   {kind:'Right at your level',t:f-.15,ok:c=>Math.abs(cOf(c.d)-f)<=.75,why:'Should feel tough but doable. Try to beat the expected score.'},
+   {kind:'Stretch paper',t:f+.8,ok:c=>cOf(c.d)>f+.3&&cOf(c.d)<=f+1.6,why:'Harder than you are used to. Results on papers like this are what move your level up.'},
+   {kind:'Speed and confidence',t:f-.9,ok:c=>cOf(c.d)<f-.4&&cOf(c.d)>=f-1.8,why:'A bit easier. Do it against the clock and aim for full marks.'}];
+  const used=new Set();let h='';
+  for(const s of slots){
+   let best=null,bs=1e9;
+   for(const c of avail){if(used.has(c.id)||!s.ok(c))continue;const sc=Math.abs(cOf(c.d)-s.t)+(c.region===pref?0:.6);if(sc<bs){bs=sc;best=c}}
+   if(!best)continue;used.add(best.id);
+   const it=pickItem(best),p=info(it.k),ex=expectFor(f,p),nx=L<9?needFor(L+1,p):null;
+   h+=recCard(s.kind,s.why,it.k,`At your current form, expect about <b>${ex}/${p.max}</b>.${nx!=null?` Score <b>${nx}+</b> and it counts towards Level ${L+1}.`:''}`);
+  }
+  $('#recs').innerHTML=(h||`<div class="empty">You've done every paper near your level. Try papers you haven't done from the Papers tab.</div>`)+
+   `<p class="mut" style="grid-column:1/-1;margin:0;font-size:14px">The two most recent years of each competition are kept back so you can use them as final mock tests.</p>`;
+ }
+
+ drawChart(M);
+ const top=[...cur.win.map((v,i)=>({v,x:M.res[M.res.length-cur.win.length+i]}))].sort((a,b)=>b.v-a.v).slice(0,5);
+ $('#best5').innerHTML=top.length?top.map(({v,x})=>`<div><span><b>${esc(x.p.title)}</b><br><small>${esc(x.r.date||'')} · ${esc(x.r.score)}/${esc(x.r.max||x.p.max)} · difficulty ${dtxt(x.p.d)}</small></span><small>worth</small><span class="pv">${f1(v)}</span></div>`).join('')+(M.res.length>20?`<p class="mut" style="margin:0;font-size:14px">Only your last 20 scored papers count. Older ones have dropped out.</p>`:''):`<div class="empty">Your best five results will appear here. Custom papers you add yourself don't count, because their difficulty isn't known.</div>`;
+
+ const EX=['pmc','jmc','amc8','jk','imc','amc10','jmo','aime','bmo1','usajmo','bmo2','usamo','imo'];
+ $('#lvEx').innerHTML=`<thead><tr><th>Level</th><th>Example scores worth that level</th></tr></thead><tbody>`+[2,3,4,5,6,7,8,9].map(n=>{
+  const xs=EX.map(id=>{const c=COMP[id],p=info(c.items[0].k),cc=cOf(p.d);if(n<cc-1||n>cc+1.45)return null;const need=needFor(n,p);return need==null?null:{c,p,need,dist:Math.abs(cc-(n-.4))}}).filter(Boolean).sort((a,b)=>a.dist-b.dist).slice(0,3);
+  return `<tr><td><b>${n}</b> ${esc(LV[n].n)}</td><td>${xs.map(x=>`${esc(x.c.name.replace(/ \(.*\)/,''))} ${x.need}/${x.p.max}`).join(' · ')}</td></tr>`}).join('')+'</tbody>';
+}
+function drawChart(M){
+ const svg=$('#chart');if(!svg||$('#v-progress').hidden)return;
+ const W=svg.clientWidth;if(!W)return;
+ const H=280,Lm=34,Rm=14,Tm=14,Bm=28,n=M.series.length;
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const y=v=>Tm+(H-Tm-Bm)*(1-(v-1)/9),x=i=>Lm+(W-Lm-Rm)*(n<2?.5:i/(n-1));
+ let h='';
+ for(let l=1;l<=9;l++)h+=`<line class="gl${l===5||l===9?' gk':''}" x1="${Lm}" x2="${W-Rm}" y1="${y(l)}" y2="${y(l)}"/><text class="gt" x="${Lm-8}" y="${y(l)+4}" text-anchor="end">${l}</text>`;
+ h+=`<text class="gt" x="${W-Rm}" y="${y(5)-6}" text-anchor="end">National olympiad</text><text class="gt" x="${W-Rm}" y="${y(9)-6}" text-anchor="end">IMO</text>`;
+ if(!n){svg.innerHTML=h+`<text class="gt" x="${(Lm+W-Rm)/2}" y="${y(3)}" text-anchor="middle">Your line appears once you've scored a paper</text>`;return}
+ h+=M.res.map((r,i)=>`<circle class="pd" cx="${x(i).toFixed(1)}" cy="${y(r.v).toFixed(1)}" r="4.5"><title>${esc(r.p.title)}: ${esc(r.r.score)}/${esc(r.r.max||r.p.max)}, worth ${f1(r.v)}</title></circle>`).join('');
+ h+=`<polyline class="pl" points="${M.series.map((s,i)=>x(i).toFixed(1)+','+y(s).toFixed(1)).join(' ')}"/>`;
+ h+=M.series.map((s,i)=>`<circle class="pt" cx="${x(i).toFixed(1)}" cy="${y(s).toFixed(1)}" r="3.5"><title>After ${esc(M.res[i].p.title)}: level ${f1(s)}</title></circle>`).join('');
+ const d0=M.res[0].r.date||'',d1=M.res[n-1].r.date||'';
+ h+=`<text class="gt" x="${Lm}" y="${H-8}">${esc(d0)}</text>`+(n>1?`<text class="gt" x="${W-Rm}" y="${H-8}" text-anchor="end">${esc(d1)}</text>`:'');
+ svg.innerHTML=h;
+}
+const ro=new ResizeObserver(()=>{if(view==='progress'&&lastM)drawChart(lastM)});
+ro.observe($('#chartWrap'));
+$('#v-progress').addEventListener('click',e=>{
+ const o=e.target.closest('[data-open]');if(o){openPaper(o.dataset.open);return}
+ const pl=e.target.closest('[data-plan]');if(pl){const k=pl.dataset.plan;if(put('papers',k,{...(state.papers[k]||{}),plan:true,at:state.papers[k]?.at||Date.now()}))toast('Added to your to-do list')}
+});
+
+/* ---------- papers view ---------- */
+function chip(k,label){
+ const r=state.papers[k]||{},p=pctOf(k);
+ const cls=r.done?'done':r.plan?'plan':'';
+ const sub=r.done?(p!=null?p+'%':'✓'):r.plan?'to do':'';
+ return `<button class="chip ${cls}" data-k="${esc(k)}" aria-label="${esc(info(k).title)}${r.done?', done':''}">${esc(label)}${sub?`<small>${sub}</small>`:''}</button>`;
+}
+function compStats(keys){
+ const done=keys.filter(k=>state.papers[k]?.done),plan=keys.filter(k=>state.papers[k]?.plan&&!state.papers[k]?.done);
+ const ps=done.map(pctOf).filter(v=>v!=null);
+ return {done:done.length,plan:plan.length,best:ps.length?Math.max(...ps):null,avg:ps.length?Math.round(ps.reduce((a,b)=>a+b,0)/ps.length):null};
+}
+function renderPapers(){
+ const planned=Object.keys(state.papers).filter(k=>state.papers[k].plan&&!state.papers[k].done&&info(k));
+ $('#upnext').innerHTML=planned.length?`<h3>Up next</h3><div class="chips">${planned.map(k=>chip(k,info(k).title)).join('')}</div>`:'';
+ let html='';
+ for(const c of COMPS){
+  if(region==='mine')break;
+  if(region==='adv'?c.d<5:(region!=='all'&&region!==c.region))continue;
+  const s=compStats(c.items.map(i=>i.k)),n=c.items.length;
+  html+=`<article class="comp"><div class="top"><span class="org">${esc(c.org)}</span><span class="dl" title="Difficulty ${dtxt(c.d)} out of 10">Difficulty ${dtxt(c.d)}/10 <span class="dm"><i style="width:${c.d*10}%"></i></span></span></div><h3>${esc(c.name)}</h3>
+  <p class="meta">${esc(c.who)} · ${esc(c.fmt)} · out of ${c.max}</p>
+  <div class="prog" title="${s.done} done, ${s.plan} planned"><i style="width:${pc(s.done,n)}%"></i><b style="width:${pc(s.plan,n)}%"></b></div>
+  <p class="pstat">${s.done} of ${n} done${s.best!=null?` · best ${s.best}% · average ${s.avg}%`:''}</p>
+  ${c.next?`<p class="next mut">${esc(c.next)}</p>`:''}
+  <div class="chips">${c.items.map(i=>chip(i.k,i.l)).join('')}</div></article>`;
+ }
+ if(region==='all'||region==='mine'){
+  const ks=Object.keys(state.custom);const s=compStats(ks);
+  html+=`<article class="comp"><span class="org">Your own list</span><h3>My own papers</h3>
+  <p class="meta">Any other paper: school tests, practice sets, other challenges. These don't count towards your level.</p>
+  ${ks.length?`<p class="pstat">${s.done} of ${ks.length} done${s.best!=null?` · best ${s.best}% · average ${s.avg}%`:''}</p>`:''}
+  <div class="chips">${ks.map(k=>chip(k,state.custom[k].name)).join('')}<button class="chip add" data-add="1">+ Add</button></div></article>`;
+ }
+ $('#comps').innerHTML=html;
+ const done=Object.keys(state.papers).filter(k=>pctOf(k)!=null&&info(k)).sort((a,b)=>String(state.papers[b].date||'').localeCompare(String(state.papers[a].date||''))).slice(0,15);
+ $('#scores').innerHTML=done.length?done.map(k=>{const r=state.papers[k],p=pctOf(k),m=r.max||info(k).max;return `<div class="srow"><span class="t">${esc(info(k).title)}</span><span class="track"><i style="width:${Math.min(p,100)}%;background:${colorFor(p)}"></i></span><span class="v">${esc(r.score)}/${esc(m)} · ${p}%</span></div>`}).join(''):`<div class="empty">No scores yet. Do a paper, tap its year, and type in your score. Your results will line up here, newest first.</div>`;
+}
+
+$('#regionBar').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;region=b.dataset.r;for(const x of document.querySelectorAll('#regionBar [data-r]'))x.setAttribute('aria-pressed',x===b);renderPapers()});
+document.addEventListener('click',e=>{
+ const c=e.target.closest('.chip[data-k]');if(c){openPaper(c.dataset.k);return}
+ if(e.target.closest('.chip[data-add]'))openAddPaper();
+});
+$('#addPaper').addEventListener('click',openAddPaper);
+
+const ov=$('#ov'),body=$('#body');
+let lastFocus=null;
+function open(html,wide){lastFocus=document.activeElement;body.innerHTML=html;$('#box').classList.toggle('wide',!!wide);ov.hidden=false;document.body.style.overflow='hidden';(body.querySelector('input,select,textarea,button')||$('#x')).focus()}
+function close(){ov.hidden=true;openPaperKey=null;document.body.style.overflow='';lastFocus?.focus?.()}
+$('#x').addEventListener('click',close);
+ov.addEventListener('click',e=>{if(e.target===ov)close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden)close()});
+
+function openAddPaper(){
+ open(`<h2>Add another paper</h2><p class="mut">For anything not in the list: a school test, a practice set or another competition. Papers you add yourself don't count towards your level.</p>
+ <form class="f" id="apF"><label>Paper name<input id="apN" required maxlength="80" placeholder="e.g. Practice set 3 or UKMT Team Challenge 2024"></label>
+ <label>Marked out of<input id="apM" type="number" min="1" value="25" required></label>
+ <button class="btn">Add paper</button></form>`);
+ $('#apF').addEventListener('submit',e=>{e.preventDefault();const n=$('#apN').value.trim();if(!n)return;
+  const id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+  if(put('custom',id,{name:n,max:Math.max(1,+$('#apM').value||25),at:Date.now()}))openPaper(id)});
+}
+
+function openPaper(k){
+ const p=info(k);if(!p)return;const r=state.papers[k]||{};
+ open(`<h2>${esc(p.title)}</h2><p class="mut" style="margin:6px 0 0">${p.custom?'':`Difficulty ${dtxt(p.d)}/10 · `}${esc(p.fmt)}</p>
+ <div class="f">
+  <div class="row2"><label class="big"><input type="checkbox" id="pDone" ${r.done?'checked':''}> I've done this paper</label><label class="big"><input type="checkbox" id="pPlan" ${r.plan?'checked':''}> On my to-do list</label></div>
+  <div class="row3"><label>My score<input id="pScore" type="number" inputmode="decimal" min="0" step="any" value="${esc(r.score??'')}"></label><label>Out of<input id="pMax" type="number" min="1" value="${esc(r.max??p.max)}"></label><label>Date<input id="pDate" type="date" value="${esc(r.date||'')}"></label></div>
+  <p class="pct" id="pPct"></p>
+  <label>Notes<textarea id="pNotes" rows="3" placeholder="What went well? Which questions took too long? What will you practise next?">${esc(r.notes||'')}</textarea></label>
+  <div class="mhead"><h3>Mistakes from this paper</h3><button class="btn ghost" id="pAddM">Add photos</button></div>
+  <div class="thumbs" id="pMist"></div>
+  ${p.link?`<p class="mut" style="margin:0">Find this paper and its solutions: <a href="${esc(p.link.href)}" target="_blank" rel="noopener">${esc(p.link.label)}</a></p>`:''}
+  ${p.custom?`<div><button class="btn ghost" id="pDel">Remove this paper</button></div>`:''}
+ </div>`);
+ openPaperKey=k;
+ const save=()=>{
+  const s=$('#pScore').value;let done=$('#pDone').checked;
+  if(s!==''&&!done){done=true;$('#pDone').checked=true}
+  let date=$('#pDate').value;if(done&&!date){date=today();$('#pDate').value=date}
+  const rec={done,plan:$('#pPlan').checked,score:s===''?null:+s,max:+$('#pMax').value||p.max,date,notes:$('#pNotes').value.slice(0,2000),at:state.papers[k]?.at||Date.now()};
+  if(!rec.done&&!rec.plan&&rec.score==null&&!rec.notes&&!rec.date)put('papers',k,null);else put('papers',k,rec);
+  showPct();
+ };
+ const showPct=()=>{
+  const s=$('#pScore').value,m=+$('#pMax').value;
+  if(s===''||!m){$('#pPct').textContent='';return}
+  let t=Math.round(+s/m*100)+'%'+(+s>m?' — that’s more than the maximum!':'');
+  if(!p.custom){const v=perfFrom(+s,m,p.d,p.mc);if(v!=null)t+=` · worth Level ${f1(v)} (${LV[Math.floor(v)].n})`}
+  $('#pPct').textContent=t;
+ };
+ for(const id of ['pDone','pPlan','pScore','pMax','pDate','pNotes'])$('#'+id).addEventListener('change',save);
+ $('#pScore').addEventListener('input',showPct);
+ $('#pAddM').addEventListener('click',()=>openMistakeForm(k));
+ $('#pDel')?.addEventListener('click',e=>{const b=e.currentTarget;if(b.dataset.sure){put('custom',k,null);put('papers',k,null);close()}else{b.dataset.sure=1;b.textContent='Tap again to remove';setTimeout(()=>{b.textContent='Remove this paper';delete b.dataset.sure},3000)}});
+ showPct();renderPaperMist();
+}
+function renderPaperMist(){
+ const el=$('#pMist');if(!el)return;
+ const ms=Object.entries(state.mistakes).filter(([,m])=>m.paper===openPaperKey).sort((a,b)=>(+a[1].q||0)-(+b[1].q||0));
+ el.innerHTML=ms.length?ms.map(([id,m])=>`<button data-m="${esc(id)}"><img src="/_blob/${esc(m.img)}" alt="Mistake photo${m.q?', question '+esc(m.q):''}">${m.q?`<span>Q${esc(m.q)}</span>`:''}</button>`).join(''):`<p class="mut" style="margin:0;grid-column:1/-1">No mistake photos yet.</p>`;
+}
+body.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b&&body.contains(b)&&$('#pMist')?.contains(b))openLightbox(b.dataset.m)});
+
+/* ---------- mistakes ---------- */
+function paperOptions(sel){
+ let h='<option value="">No paper / other</option>';
+ for(const c of COMPS)h+=`<optgroup label="${esc(c.name)}">${c.items.map(i=>`<option value="${i.k}" ${i.k===sel?'selected':''}>${esc(c.name.replace(/ \(.*\)/,''))} ${esc(i.l)}</option>`).join('')}</optgroup>`;
+ const ks=Object.keys(state.custom);
+ if(ks.length)h+=`<optgroup label="My own papers">${ks.map(k=>`<option value="${esc(k)}" ${k===sel?'selected':''}>${esc(state.custom[k].name)}</option>`).join('')}</optgroup>`;
+ return h;
+}
+function topicOptions(sel){
+ let h='<option value="">Not sure / skip</option>';
+ for(const [k,lab] of [['oly','Olympiad'],['gcse','GCSE']])for(const s of TR[k])h+=`<optgroup label="${lab}: ${esc(s.name)}">${s.items.map(t=>`<option value="${t.id}" ${t.id===sel?'selected':''}>${esc(t.n)}</option>`).join('')}</optgroup>`;
+ return h;
+}
+function uploadBlock(){
+ if(assets)return '';
+ return mode==='local'?'Photo uploads work once you are signed in to Claude.':'Photo uploads need Editor access — ask whoever shared this app with you to invite you as an Editor.';
+}
+function openMistakeForm(paper){
+ const back=paper&&openPaperKey===paper?paper:null;
+ const warn=uploadBlock();
+ open(`<h2>Add a mistake</h2><p class="mut" style="margin:6px 0 0">Take a photo of the question (and your working). You can choose several photos at once.</p>
+ <form class="f" id="mF">
+  <label>Photos<input type="file" id="mFile" accept="image/*" multiple required ${warn?'disabled':''}></label>
+  ${warn?`<p style="margin:0;color:var(--coral);font-weight:700">${esc(warn)}</p>`:''}
+  <label>Paper<select id="mP">${paperOptions(paper)}</select></label>
+  <div class="row2"><label>Question number<input id="mQ" inputmode="numeric" maxlength="6" placeholder="e.g. 17"></label><label>Topic<select id="mT">${topicOptions('')}</select></label></div>
+  <label>Why did it go wrong?<textarea id="mN" rows="2" maxlength="500" placeholder="e.g. Misread the question · Forgot to count 0 · Didn't know the formula"></textarea></label>
+  <button class="btn" id="mGo" ${warn?'disabled':''}>Save mistake</button>
+ </form>`);
+ $('#mF').addEventListener('submit',async e=>{
+  e.preventDefault();if(!assets)return;
+  const files=[...$('#mFile').files];if(!files.length)return;
+  if(mode==='loading'){toast('Still loading your progress — try again in a moment');return}
+  const go=$('#mGo');go.disabled=true;
+  const meta={paper:$('#mP').value,q:$('#mQ').value.trim(),topic:$('#mT').value,note:$('#mN').value.trim()};
+  let ok=0;
+  for(let i=0;i<files.length;i++){
+   go.textContent=`Uploading ${i+1} of ${files.length}…`;
+   try{
+    const b=await shrink(files[i]);
+    const a=await assets.upload(b);
+    const id='m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    put('mistakes',id,{...meta,img:a.id,fixed:false,at:Date.now()});ok++;
+   }catch(err){toast(err?.code==='unsupported_type'&&err.message?err.message:'One photo couldn’t be uploaded')}
+  }
+  if(ok){toast(ok===1?'Mistake saved':ok+' mistakes saved');if(back)openPaper(back);else close()}
+  else{go.disabled=false;go.textContent='Save mistake'}
+ });
+}
+async function shrink(file){
+ try{
+  const bmp=await createImageBitmap(file);
+  const s=Math.min(1,1800/Math.max(bmp.width,bmp.height));
+  const c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);
+  c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+  return await new Promise(r=>c.toBlob(b=>r(b||file),'image/jpeg',.86));
+ }catch{return file}
+}
+
+function openLightbox(id){
+ const m=state.mistakes[id];if(!m)return;
+ const from=openPaperKey;
+ const p=m.paper&&info(m.paper);
+ open(`<h2>${p?esc(p.title):'Mistake'}${m.q?' · Q'+esc(m.q):''}</h2>
+ <div class="lb"><img src="/_blob/${esc(m.img)}" alt="Photo of the mistake">
+ <div class="f" style="margin:0">
+  <label>Topic<select id="lT">${topicOptions(m.topic||'')}</select></label>
+  <label>Why did it go wrong?<textarea id="lN" rows="4" maxlength="500">${esc(m.note||'')}</textarea></label>
+  <label class="big"><input type="checkbox" id="lF" ${m.fixed?'checked':''}> Got it now — I can solve it on my own</label>
+  <div class="acts2">${from?`<button class="btn ghost" id="lBack">Back to paper</button>`:''}<button class="btn ghost" id="lDel">Delete</button></div>
+ </div></div>`,true);
+ const save=()=>{const cur=state.mistakes[id];if(!cur)return;put('mistakes',id,{...cur,topic:$('#lT').value,note:$('#lN').value.trim(),fixed:$('#lF').checked})};
+ for(const x of ['lT','lN','lF'])$('#'+x).addEventListener('change',save);
+ $('#lBack')?.addEventListener('click',()=>openPaper(from));
+ $('#lDel').addEventListener('click',e=>{const b=e.currentTarget;if(b.dataset.sure){delMistake(id);from?openPaper(from):close()}else{b.dataset.sure=1;b.textContent='Tap again to delete';setTimeout(()=>{b.textContent='Delete';delete b.dataset.sure},3000)}});
+}
+function delMistake(id){
+ const m=state.mistakes[id];if(!m)return;
+ if(put('mistakes',id,null)&&assets&&m.img&&!Object.values(state.mistakes).some(x=>x.img===m.img))assets.delete(m.img).catch(()=>{});
+}
+
+function compOptions(){
+ const cur=$('#mc').value||'all';
+ $('#mc').innerHTML=`<option value="all">All papers</option>`+COMPS.map(c=>`<option value="${c.id}">${esc(c.name.replace(/ \(.*\)/,''))}</option>`).join('')+`<option value="mine">My own papers</option><option value="none">No paper</option>`;
+ $('#mc').value=cur;
+}
+compOptions();
+function renderMistakes(){
+ const f=$('#mf').value,c=$('#mc').value;
+ const warn=uploadBlock();const note=$('#mNote');note.hidden=!warn||mode==='loading';note.textContent=warn;
+ const list=Object.entries(state.mistakes).filter(([,m])=>{
+  if(f==='redo'&&m.fixed)return false;if(f==='fixed'&&!m.fixed)return false;
+  if(c==='all')return true;const p=m.paper&&info(m.paper);
+  if(c==='none')return !p;return p&&p.comp===c;
+ }).sort((a,b)=>(b[1].at||0)-(a[1].at||0));
+ $('#mgrid').innerHTML=list.length?list.map(([id,m])=>{const p=m.paper&&info(m.paper),t=TOPIC[m.topic];return `<article class="mcard ${m.fixed?'fixed':''}">
+  <button class="img" data-lb="${esc(id)}" aria-label="Open photo"><img loading="lazy" src="/_blob/${esc(m.img)}" alt=""></button>
+  <div class="bd"><span class="badge">${m.fixed?'Got it':'To redo'}</span><h3>${p?esc(p.title):'Other'}${m.q?' · Q'+esc(m.q):''}</h3>
+  ${t?`<p class="mut">${esc(t.n)}</p>`:''}${m.note?`<p>${esc(m.note)}</p>`:''}
+  <div class="acts"><button data-fx="${esc(id)}">${m.fixed?'Redo it again':'Got it now'}</button></div></div></article>`}).join('')
+ :`<div class="empty" style="grid-column:1/-1">${Object.keys(state.mistakes).length?'Nothing here with these filters.':'No mistakes saved yet. After you mark a paper, add a photo of each question you got wrong. This becomes your personal revision pile.'}</div>`;
+}
+$('#mf').addEventListener('change',renderMistakes);$('#mc').addEventListener('change',renderMistakes);
+$('#addMist').addEventListener('click',()=>openMistakeForm(''));
+$('#mgrid').addEventListener('click',e=>{
+ const lb=e.target.closest('[data-lb]');if(lb){openLightbox(lb.dataset.lb);return}
+ const fx=e.target.closest('[data-fx]');if(fx){const m=state.mistakes[fx.dataset.fx];if(m)put('mistakes',fx.dataset.fx,{...m,fixed:!m.fixed})}
+});
+
+/* ---------- topics ---------- */
+const T=(id,name,list)=>({id,name,items:list.map(s=>{const h=s.startsWith('H ');const n=h?s.slice(2):s;return {id:id+'-'+slug(n),n,h}})});
+const GCSE=[
+ T('num','Number',['Place value, ordering and negative numbers','Written methods for the four operations','Order of operations (BIDMAS)','Factors, multiples and primes','Prime factorisation, HCF and LCM','Powers, roots and index laws','H Fractional and negative indices','Standard form','Fractions, decimals and percentages','Calculating with fractions and mixed numbers','H Recurring decimals to fractions','Rounding, decimal places and significant figures','Estimation','Error intervals','H Upper and lower bounds in calculations','H Surds and rationalising the denominator','Product rule for counting','Exact answers in terms of π']),
+ T('alg','Algebra',['Algebraic notation and simplifying','Expanding single and double brackets','H Expanding triple brackets','Factorising expressions and quadratics','H Factorising quadratics where a ≠ 1','Substitution into formulae','Rearranging formulae','Solving linear equations','Linear inequalities on a number line','Linear sequences and the nth term','H nth term of quadratic sequences','Special sequences: square, triangular, Fibonacci, geometric','Straight-line graphs: y = mx + c','H Perpendicular lines','Quadratic graphs, roots and turning points','Cubic and reciprocal graphs','H Exponential and trigonometric graphs','Solving quadratics by factorising','H Quadratic formula and completing the square','Linear simultaneous equations','H Linear and quadratic simultaneous equations','H Quadratic inequalities','H Iteration','H Composite and inverse functions','H Algebraic fractions','H Algebraic proof','H Equation of a circle and tangents','H Graph transformations','H Gradients and areas under graphs','Real-life graphs: distance–time and speed–time']),
+ T('rat','Ratio, proportion and rates of change',['Ratio notation and sharing in a ratio','Direct and inverse proportion','Percentage change and reverse percentages','Compound interest and depreciation','H Growth and decay','Speed, density and pressure','Converting units, including compound units','Best buys and unit pricing','Scale drawings and maps','H Proportion equations (y ∝ x², y ∝ 1/x)']),
+ T('geo','Geometry and measures',['Angle facts and parallel lines','Angles in polygons','Properties of triangles and quadrilaterals','Perimeter and area, including trapezia','Circles: circumference and area','Arcs and sectors','Nets, plans and elevations','Volume and surface area of prisms and cylinders','Volume and surface area of cones, spheres and pyramids','Constructions and loci','Bearings','Transformations: reflect, rotate, translate, enlarge','H Negative and fractional scale factors','Congruence and similarity','H Area and volume of similar shapes','Pythagoras’ theorem','Trigonometry: SOH CAH TOA','Exact trig values','H Sine rule, cosine rule and ½ab sin C','H Pythagoras and trigonometry in 3D','H Circle theorems','Vectors: column vectors and arithmetic','H Vector proof']),
+ T('pro','Probability',['Probability scale and basic probability','Relative frequency and expected outcomes','Sample spaces and listing outcomes','Venn diagrams and set notation','Tree diagrams','H Conditional probability']),
+ T('sta','Statistics',['Sampling and bias','Mean, median, mode and range','Averages from frequency tables and grouped data','Bar charts, pie charts and pictograms','Scatter graphs and correlation','Time series','H Cumulative frequency and box plots','H Histograms','Comparing distributions'])
+];
+const OLY=[
+ T('ops','Problem-solving strategies',['Read the question twice and underline what is asked','Try small cases and look for a pattern','Draw a clear, labelled diagram','Work backwards from the answer','Systematic listing and case-by-case checking','Eliminating multiple-choice options','Parity: odd and even arguments','Pigeonhole principle','Invariants: what never changes?','Extremal principle: look at the biggest or smallest','Proof by contradiction','Writing a full olympiad-style solution']),
+ T('ont','Number theory',['Divisibility rules for 2–11','Primes and prime factorisation','Counting factors from a prime factorisation','HCF, LCM and the Euclidean algorithm','Remainders and modular arithmetic','Last digits and repeating digit cycles','Digit sums, palindromes and digit puzzles','Square and cube numbers and their properties','Factorials and trailing zeros','Number bases, including binary','Unit fractions and Egyptian fractions','Simple Diophantine equations (whole-number solutions)']),
+ T('oal','Algebra and arithmetic',['Mental arithmetic tricks and clever bracketing','Difference of two squares in arithmetic','Sum 1 + 2 + … + n and triangular numbers','Arithmetic and geometric sequences and series','Telescoping sums','Averages and “missing number” problems','Speed, rate and work problems','Age, coin and money word problems','Setting up and solving equations from words','Symmetry in simultaneous equations','Floor and ceiling functions','Simple inequalities, including AM–GM']),
+ T('oco','Counting and probability',['Multiplication principle for counting','Permutations and arrangements','Combinations and choosing','Pascal’s triangle','Complementary counting (count what you don’t want)','Inclusion–exclusion with Venn diagrams','Stars and bars','Paths on a grid','Recursion and Fibonacci-style counting','Probability by counting outcomes','Expected value basics']),
+ T('olg','Logic, games and graphs',['Logic puzzles and truth-tellers / liars','Calendar, clock and time puzzles','Winning and losing positions in games','Colouring and chessboard arguments','Handshakes and degrees in graphs','Euler paths and routes through networks','Magic squares and number grids']),
+ T('ogm','Geometry',['Angle chasing','Isosceles and equilateral triangle tricks','Areas by cutting and rearranging','Shaded-region puzzles with circles','Similar triangles and ratio of areas','Pythagorean triples','Triangle inequality','Polygons, tilings and interior angles','Coordinates and lattice points','Pick’s theorem','Counting squares, rectangles and triangles in a figure','Cubes, nets and painted-cube problems','Clock-hand angle problems'])
+];
+const TR={gcse:GCSE,oly:OLY};
+const TOPIC={};for(const k in TR)for(const s of TR[k])for(const t of s.items)TOPIC[t.id]={...t,sec:s.name,track:k};
+
+const st=id=>state.topics[id]?.s||0;
+function trackSummary(k,nEl,pEl){
+ const ids=TR[k].flatMap(s=>s.items.map(t=>t.id));
+ const c=ids.filter(i=>st(i)===2).length,l=ids.filter(i=>st(i)===1).length;
+ $(nEl).innerHTML=`${c} <small>of ${ids.length} confident · ${l} learning</small>`;
+ $(pEl).innerHTML=`<i style="width:${pc(c,ids.length)}%"></i><b style="width:${pc(l,ids.length)}%"></b>`;
+}
+function renderTopics(){
+ trackSummary('gcse','#nGcse','#pGcse');trackSummary('oly','#nOly','#pOly');
+ $('#thWrap').hidden=track!=='gcse';
+ const q=$('#tq').value.trim().toLowerCase(),f=$('#tf').value,hi=track!=='gcse'||$('#th').checked;
+ let h='';
+ for(const s of TR[track]){
+  const all=s.items.filter(t=>hi||!t.h);
+  const c=all.filter(t=>st(t.id)===2).length,l=all.filter(t=>st(t.id)===1).length;
+  const shown=all.filter(t=>(!q||t.n.toLowerCase().includes(q))&&(f==='all'||String(st(t.id))===f));
+  if(!shown.length&&(q||f!=='all'))continue;
+  h+=`<section class="tsec"><header><h3>${esc(s.name)}</h3><span>${c}/${all.length} confident</span></header>
+  <div class="prog"><i style="width:${pc(c,all.length)}%"></i><b style="width:${pc(l,all.length)}%"></b></div>
+  <ul>${shown.map(t=>{const v=st(t.id);return `<li><button class="tri s${v}" data-t="${t.id}" aria-label="${esc(t.n)}: ${['not started','learning','confident'][v]}"><i class="dot">${v===2?'✓':''}</i><span class="nm">${esc(t.n)}</span>${t.h?'<span class="tag">Higher</span>':''}</button></li>`}).join('')}</ul></section>`;
+ }
+ $('#tgrid').innerHTML=h||`<div class="empty">No topics match.</div>`;
+}
+$('#tgrid').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const id=b.dataset.t,v=(st(id)+1)%3;
+ if(put('topics',id,v?{s:v,at:Date.now()}:null))$(`[data-t="${id}"]`)?.focus()});
+for(const b of document.querySelectorAll('.trk'))b.addEventListener('click',()=>{track=b.dataset.k;for(const x of document.querySelectorAll('.trk'))x.setAttribute('aria-pressed',x===b);renderTopics()});
+for(const id of ['tq','tf','th'])$('#'+id).addEventListener('input',renderTopics);
+
+const VIEWS=['progress','papers','topics','mistakes'];
+function route(){
+ const h=location.hash.slice(1);view=VIEWS.includes(h)?h:'progress';
+ for(const v of VIEWS)$('#v-'+v).hidden=v!==view;
+ for(const a of document.querySelectorAll('nav.tabs a'))a.dataset.v===view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
+ render();
+}
+addEventListener('hashchange',route);
+route();
+init();
+}
+</script>
+</body>
+</html>
